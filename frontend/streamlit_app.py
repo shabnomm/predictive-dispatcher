@@ -12,7 +12,7 @@ import streamlit as st
 # Config
 # ----------------------------
 st.set_page_config(
-    page_title="Predictive Field Service Dispatcher (PoC)",
+    page_title="Field Service Dispatcher (PoC)",
     layout="wide",
 )
 
@@ -20,8 +20,8 @@ st.set_page_config(
 DEFAULT_API_BASE = os.getenv("BACKEND_URL", "https://predictive-dispatcher.onrender.com")
 API_BASE = st.sidebar.text_input("Backend API Base URL", value=DEFAULT_API_BASE).rstrip("/")
 
-st.title("Predictive Field Service Dispatcher (PoC)")
-st.caption("PoC: risk scoring + technician assignment + route plan + AI reasoning summary")
+st.title("Field Service Dispatcher (PoC)")
+st.caption("Proof of concept: rule-based risk scoring + technician assignment + route plan + manager summary (LLM optional)")
 
 
 # ----------------------------
@@ -136,9 +136,9 @@ def skills_to_str(skills: List[Dict[str, Any]]) -> str:
 
 
 # ----------------------------
-# 1) Get Demo Data
+# 1) Get Sample Data
 # ----------------------------
-st.header("1) Get Demo Data")
+st.header("1) Get Sample Data")
 
 col_a, col_b = st.columns([1, 1])
 
@@ -147,7 +147,7 @@ with col_a:
     n_techs = st.slider("Number of Technicians", min_value=2, max_value=10, value=4, step=1)
     seed = st.number_input("Seed", min_value=0, value=42, step=1)
 
-    if st.button("Generate Demo Payload", type="primary"):
+    if st.button("Generate Sample Payload", type="primary"):
         try:
             data = call_get_mock_data(n_alerts, n_techs, seed)
             st.session_state.payload = data
@@ -160,9 +160,9 @@ with col_a:
             if "policy" in data and isinstance(data["policy"], dict):
                 st.session_state.policy = data["policy"]
 
-            st.success("Demo payload generated.")
+            st.success("Sample payload generated.")
         except Exception as e:
-            st.error(f"Failed to fetch demo payload: {e}")
+            st.error(f"Failed to fetch sample payload: {e}")
 
 with col_b:
     st.subheader("Backend Status")
@@ -277,7 +277,7 @@ with ui_col1:
             st.session_state.technicians.pop(int(remove_idx))
             st.success("Removed.")
     else:
-        st.info("No technicians added yet (generate demo payload or add manually).")
+        st.info("No technicians added yet (generate a sample payload or add manually).")
 
 
 # ----- Alerts -----
@@ -300,7 +300,7 @@ with ui_col2:
         odometer_km = st.number_input("Odometer (km)", min_value=0, value=50000, step=100, key="odometer_km")
         vehicle_type = st.text_input("Vehicle Type", value="van", key="vehicle_type")
 
-        st.caption("Optional trend fields (7 points) to support 'predictive risk scoring (PoC)'.")
+        st.caption("Optional trend fields (7 points) to support trend-based risk scoring.")
         temp_trend = st.text_input(
             "Engine Temp Trend (7 comma values)",
             value="88,89,90,91,92,93,94",
@@ -384,7 +384,7 @@ with ui_col2:
             st.session_state.alerts.pop(int(remove_a_idx))
             st.success("Removed.")
     else:
-        st.info("No alerts added yet (generate demo payload or add manually).")
+        st.info("No alerts added yet (generate a sample payload or add manually).")
 
 
 # ----------------------------
@@ -414,7 +414,7 @@ st.header("2) Payload Editor (JSON)")
 st.write("You can edit the generated JSON before sending it to the backend.")
 
 use_manager_inputs = st.checkbox(
-    "Build payload from Manager Inputs (alerts + technicians) instead of using generated demo payload",
+    "Build payload from Manager Inputs (alerts + technicians) instead of using the generated sample payload",
     value=False,
 )
 

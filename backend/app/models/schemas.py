@@ -18,7 +18,7 @@ class Sensors(BaseModel):
     vibration_rms: float
     battery_v: float
 
-    # ✅ Trend fields (optional) for predictive scoring PoC
+    # Trend fields (optional) used by the rule-based trend bonus in scoring
     engine_temp_trend: Optional[List[float]] = None
     fuel_rate_trend: Optional[List[float]] = None
 

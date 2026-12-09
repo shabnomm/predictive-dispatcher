@@ -135,7 +135,7 @@ def score_alert(alert: Alert) -> ScoreResult:
             flags.add("LOW_BATTERY")
 
     # -------------------------
-    # 3) Predictive trend bonus (PoC)
+    # 3) Trend bonus (rule-based early warning, PoC)
     # -------------------------
     # These fields are OPTIONAL. If your schema doesn't include them yet,
     # add them as Optional[List[float]] in Sensors.

@@ -110,34 +110,25 @@ FACTS:
 
 
 def build_manager_summary(ranked_alerts, assignments, routes) -> str:
+    """
+    Manager-facing summary of the dispatch plan.
+
+    If an LLM is enabled and reachable, it writes the summary from the computed facts
+    (it never changes assignments or routes). Otherwise, or on any LLM error, a
+    deterministic summary built from the same results is returned and labelled as such.
+    """
     enable_llm = os.getenv("ENABLE_LLM", "false").strip().lower() == "true"
     provider = os.getenv("LLM_PROVIDER", "openai").strip().lower()
 
-    facts = _build_facts(ranked_alerts, assignments, routes)
+    def rule_based() -> str:
+        return "Rule-based summary (LLM not used): " + _deterministic_summary(ranked_alerts, assignments, routes)
 
-    def simulated_ai_summary() -> str:
-        return f"""
-🤖 AI Dispatch Analysis:
-
-{len(facts["top_alerts"])} top alerts require attention. Critical alerts were prioritized because they indicate higher breakdown risk (e.g., overheating, abnormal fuel usage, or vibration spikes). Technicians were assigned based on skill match first, then proximity and current load to keep response times low.
-
-{len(facts["unassigned"])} alerts remain unassigned due to missing required skills or insufficient capacity. Recommended next actions: escalate to a specialist, schedule for the next shift, or run remote diagnostics if available.
-""".strip()
-
-    # If LLM is disabled, just show simulated summary (so demo looks "AI-powered")
-    if not enable_llm:
-        return simulated_ai_summary()
-
-    # If LLM enabled but provider isn't openai, still show simulated summary
-    if provider != "openai":
-        return simulated_ai_summary()
+    if not enable_llm or provider != "openai":
+        return rule_based()
 
     try:
-        text = _openai_summary(facts)
-        if text:
-            return text
-        # Key missing → simulated
-        return simulated_ai_summary()
+        text = _openai_summary(_build_facts(ranked_alerts, assignments, routes))
+        return text or rule_based()
     except Exception:
-        # Quota / network / any error → simulated (NO error shown in UI)
-        return simulated_ai_summary()
+        # Quota / network / any provider error: fall back to the deterministic summary.
+        return rule_based()
